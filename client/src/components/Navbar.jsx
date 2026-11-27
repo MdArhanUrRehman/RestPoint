@@ -23,7 +23,7 @@ const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const location = useLocation();
 
-    const { openSignIn } = useClerk()
+    const { openSignIn } = useClerk();
     const { user, setShowHotelReg, isOwner, navigate } = useAppContext()
 
     useEffect(() => {

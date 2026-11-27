@@ -14,6 +14,7 @@ import RoomDetails from './pages/RoomDetails'
 import Footer from './components/Footer'
 import MyBookings from './pages/MyBookings'
 import Loader from './components/Loader'
+import BookingPage from './pages/BookingPage'
 
 const App = () => {
 
@@ -33,6 +34,7 @@ const App = () => {
         <Route path='/rooms' element={<AllRooms />} />
         <Route path='/rooms/:id' element={<RoomDetails />} />
         <Route path='my-bookings' element={<MyBookings />} />
+        <Route path='bookingPage' element={<BookingPage/>}></Route>
         < Route path="/loader/:nextUrl" element={<Loader />} />
         <Route path="/owner" element={<Layout />}>
           <Route index element={<Dashboard />} />
