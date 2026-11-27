@@ -12,11 +12,12 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "autocannon": "^9.0.0",
     "nodemon": "^3.1.9"
   },
   "dependencies": {
     "@clerk/express": "^1.4.2",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "cloudinary": "^2.6.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -24,7 +25,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.13.2",
     "multer": "^1.4.5-lts.2",
-    "nodemailer": "^6.10.0",
+    "nodemailer": "^10.6.1",
     "stripe": "^18.0.0",
     "svix": "^1.63.1"
   }

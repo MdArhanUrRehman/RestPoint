@@ -15,7 +15,7 @@ export const getUserData = async (req, res) => {
 // POST /api/user/recent-searched-cities
 export const storeRecentSearchedCities = async (req, res) => {
   try {
-    const { recentSearchedCity } = req.body;
+    const { recentSearchedCity } = req.query;
     const user = await req.user;
     // Store max 3 recent searched cities
     if (user.recentSearchedCities.length < 3) {

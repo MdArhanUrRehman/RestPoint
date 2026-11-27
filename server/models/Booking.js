@@ -1,6 +1,16 @@
 import mongoose from "mongoose";
 const { Schema } = mongoose;
 
+// guest details schema
+const guestSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    phone: { type: String, required: true, trim: true },
+  },
+  { _id: false }
+);
+
 const bookingSchema = new Schema(
   {
     user: { type: String, ref: "User", required: true },
@@ -10,6 +20,17 @@ const bookingSchema = new Schema(
     checkOutDate: { type: Date, required: true },
     totalPrice: { type: Number, required: true },
     guests: { type: Number, required: true },
+    guestsDetails: {
+      type: [guestSchema],
+      default: []
+    },
+    // Selected additional services
+    addOns: [
+      {
+        name: { type: String, required: true },
+        price: { type: Number, required: true },
+      },
+    ],
     status: {
       type: String,
       enum: ["pending", "confirmed", "cancelled"],

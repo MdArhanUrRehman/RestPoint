@@ -21,7 +21,6 @@ const checkAvailability = async ({ checkInDate, checkOutDate, room }) => {
 };
 
 // API to check availability of room
-// POST /api/bookings/check-availability
 export const checkAvailabilityAPI = async (req, res) => {
   try {
     const { room, checkInDate, checkOutDate } = req.body;
@@ -32,16 +31,77 @@ export const checkAvailabilityAPI = async (req, res) => {
   }
 };
 
-// API to create a new booking
-// POST /api/bookings/book
+// POST /api/bookings/check-availability
+
 export const createBooking = async (req, res) => {
   try {
-
-    const { room, checkInDate, checkOutDate, guests } = req.body;
+    const {
+      room,
+      checkInDate,
+      checkOutDate,
+      guests,
+      guestDetails,
+      addOns = [],
+      paymentMethod = "Pay At Hotel",
+    } = req.body;
 
     const user = req.user._id;
 
-    // Before Booking Check Availability
+    // 1. Validate booking dates
+    const checkIn = new Date(checkInDate);
+    const checkOut = new Date(checkOutDate);
+
+    if (
+      isNaN(checkIn.getTime()) ||
+      isNaN(checkOut.getTime()) ||
+      checkOut <= checkIn
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid check-in or check-out dates",
+      });
+    }
+
+    // 2. Validate guest details
+    const guestCount = Number(guests);
+
+    if (
+      !Number.isInteger(guestCount) ||
+      guestCount < 1 ||
+      !Array.isArray(guestDetails) ||
+      guestDetails.length !== guestCount
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide details for all guests",
+      });
+    }
+
+    const invalidGuest = guestDetails.some(
+      (guest) =>
+        !guest.name?.trim() ||
+        !guest.email?.trim() ||
+        !guest.phone?.trim()
+    );
+
+    if (invalidGuest) {
+      return res.status(400).json({
+        success: false,
+        message: "All guest details are required",
+      });
+    }
+
+    // 3. Get room and hotel details
+    const roomData = await Room.findById(room).populate("hotel");
+
+    if (!roomData || !roomData.hotel) {
+      return res.status(404).json({
+        success: false,
+        message: "Room or hotel not found",
+      });
+    }
+
+    // 4. Check room availability
     const isAvailable = await checkAvailability({
       checkInDate,
       checkOutDate,
@@ -49,39 +109,83 @@ export const createBooking = async (req, res) => {
     });
 
     if (!isAvailable) {
-      return res.json({ success: false, message: "Room is not available" });
+      return res.status(400).json({
+        success: false,
+        message: "Room is not available",
+      });
     }
 
-    // Get totalPrice from Room
-    const roomData = await Room.findById(room).populate("hotel");
-    let totalPrice = roomData.pricePerNight;
-
-    // Calculate totalPrice based on nights
-    const checkIn = new Date(checkInDate);
-    const checkOut = new Date(checkOutDate);
+    // 5. Calculate number of nights
     const timeDiff = checkOut.getTime() - checkIn.getTime();
-    const nights = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    const nights = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
 
-    totalPrice *= nights;
+    // 6. Calculate room price
+    const roomTotal = roomData.pricePerNight * nights;
 
+    // 7. Add-on prices (controlled by backend)
+    const availableAddOns = {
+      "Airport Pickup": 800,
+      "Breakfast": 400,
+      "Extra Bed": 600,
+      "Early Check-in": 500,
+      "Late Checkout": 500,
+      "Room Decoration": 1000,
+    };
+
+    const selectedAddOns = addOns.map((addon) => {
+      const price = availableAddOns[addon.name];
+
+      if (price === undefined) {
+        throw new Error(`Invalid add-on: ${addon.name}`);
+      }
+
+      return {
+        name: addon.name,
+        price,
+      };
+    });
+
+    const addOnTotal = selectedAddOns.reduce(
+      (sum, addon) => sum + addon.price,
+      0
+    );
+
+    // 8. Calculate tax (18% on room price)
+    const tax = roomTotal * 0.18;
+
+    // 9. Calculate final booking price
+    const totalPrice = roomTotal + addOnTotal + tax;
+
+    // 10. Create booking
     const booking = await Booking.create({
       user,
       room,
       hotel: roomData.hotel._id,
-      guests: +guests,
+      guests: guestCount,
+      guestDetails,
+      addOns: selectedAddOns,
       checkInDate,
       checkOutDate,
       totalPrice,
+      paymentMethod,
     });
 
-    res.json({ success: true, message: "Booking created successfully" });
+    return res.status(201).json({
+      success: true,
+      message: "Booking created successfully",
+      booking,
+    });
 
   } catch (error) {
-    console.log(error);
-    
-    res.json({ success: false, message: "Failed to create booking" });
+    console.log("Create booking error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to create booking",
+    });
   }
 };
+
 
 // API to get all bookings for a user
 // GET /api/bookings/user
@@ -113,3 +217,13 @@ export const getHotelBookings = async (req, res) => {
     res.json({ success: false, message: "Failed to fetch bookings" });
   }
 };
+
+
+// API of Payment
+export const payment = async (req, res) => {
+  try {
+    return res.json({success : true, message: "Pay at hotel"});
+  } catch (error) {
+    res.json({ success: false, message: "Failed" });
+  }
+}
