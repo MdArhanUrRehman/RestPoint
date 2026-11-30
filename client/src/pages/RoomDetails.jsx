@@ -85,26 +85,19 @@ const RoomDetails = () => {
           "bookingDetails",
           JSON.stringify(bookingDetails),
         );
+        sessionStorage.setItem(
+          "bookingData",
+          JSON.stringify({
+            checkInDate,
+            checkOutDate,
+            guests,
+            room,
+            hotel,
+            id,
+          }),
+        );
         navigate("/bookingPage");
-        // const { data } = await axios.post(
-        //   "/api/bookings/book",
-        //   {
-        //     room: id,
-        //     checkInDate,
-        //     checkOutDate,
-        //     guests,
-        //     paymentMethod: "Pay At Hotel",
-        //   },
-        //   { headers: { Authorization: `Bearer ${await getToken()}` } },
-        // );
-        // console.log(data);
-        // if (data.success) {
-        //   toast.success(data.message);
-        //   navigate("/my-bookings");
-        //   scrollTo(0, 0);
-        // } else {
-        //   toast.error(data.message);
-        // }
+
       }
     } catch (error) {
       toast.error(error.message);

@@ -11,10 +11,10 @@ const Footer = () => {
                         Discover the world's most extraordinary places to stay, from boutique hotels to luxury villas and private islands.
                     </p>
                     <div className='flex items-center gap-3 mt-4'>
-                        <img src={assets.instagramIcon} alt="instagram-icon" className='w-6' />
-                        <img src={assets.facebookIcon} alt="facebook-icon" className='w-6' />
-                        <img src={assets.twitterIcon} alt="twitter-icon" className='w-6' />
-                        <img src={assets.linkendinIcon} alt="linkedin-icon" className='w-6' />
+                        <img src={assets.instagramIcon} alt="instagram-icon" className='w-6 cursor-pointer' />
+                        <img src={assets.facebookIcon} alt="facebook-icon" className='w-6 cursor-pointer' />
+                        <img src={assets.twitterIcon} alt="twitter-icon" className='w-6 cursor-pointer' />
+                        <img src={assets.linkendinIcon} alt="linkedin-icon" className='w-6 cursor-pointer' />
                     </div>
                 </div>
 

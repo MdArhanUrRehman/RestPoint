@@ -1,5 +1,6 @@
 import React from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import Home from './pages/Home'
 import Navbar from './components/Navbar'
 import Layout from './pages/hotelOwner/Layout'
@@ -15,6 +16,7 @@ import Footer from './components/Footer'
 import MyBookings from './pages/MyBookings'
 import Loader from './components/Loader'
 import BookingPage from './pages/BookingPage'
+import About from './pages/AboutPage'
 
 const App = () => {
 
@@ -22,6 +24,11 @@ const App = () => {
   const isOwnerPath = useLocation().pathname.includes("owner");
 
   const { showHotelReg } = useAppContext();
+
+  // useEffect(() => {
+  //       console.log("2. useEffect executed");
+  //       fetchRooms();
+  //   }, []);
 
   return (
     <div className='font-inter'>
@@ -35,7 +42,8 @@ const App = () => {
         <Route path='/rooms/:id' element={<RoomDetails />} />
         <Route path='my-bookings' element={<MyBookings />} />
         <Route path='bookingPage' element={<BookingPage/>}></Route>
-        < Route path="/loader/:nextUrl" element={<Loader />} />
+        <Route path="/loader/:nextUrl" element={<Loader />}/>
+        <Route path='/About' element={<About/>}/>
         <Route path="/owner" element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="add-room" element={<AddRoom />} />

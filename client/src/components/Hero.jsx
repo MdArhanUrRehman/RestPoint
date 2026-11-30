@@ -3,58 +3,55 @@ import { assets, cities } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
 
 const Hero = () => {
-  const { navigate, getToken, axios, setSearchedCities } = useAppContext();
+  const { navigate, getToken, axios, setSearchedCities, currentPage } = useAppContext();
   const [destination, setDestination] = useState("");
   const [showCities, setShowCities] = useState(false);
 
- 
-const onSearch = async (e) => {
-  e.preventDefault();
+  const onSearch = async (e) => {
+    e.preventDefault();
 
-  if (!destination.trim()) return;
+    if (!destination.trim()) return;
 
-  try {
-    // 1. Navigate to rooms page with selected destination
-    navigate(`/rooms?destination=${encodeURIComponent(destination)}`);
+    try {
+      // 1. Navigate to rooms page with selected destination
+      navigate(`/rooms?destination=${encodeURIComponent(destination)}`);
 
-    // 2. Get rooms for the selected destination
-    const { data } = await axios.get(
-      `/api/rooms?destination=${encodeURIComponent(destination)}`
-    );
+      // 2. Get rooms for the selected destination
+      const { data } = await axios.get(
+        `/api/rooms?destination=${encodeURIComponent(destination)}&page=${currentPage}&limit=10`,
+      );
 
-    console.log("Rooms for selected destination:", data.rooms);
+      console.log("Rooms for selected destination:", data.rooms);
 
-    // 3. Store recent searched city in database
-    await axios.post(
-      "/api/user/store-recent-search",
-      { recentSearchedCity: destination },
-      {
-        headers: {
-          Authorization: `Bearer ${await getToken()}`
-        }
-      }
-    );
+      // 3. Store recent searched city in database
+      await axios.post(
+        "/api/user/store-recent-search",
+        { recentSearchedCity: destination },
+        {
+          headers: {
+            Authorization: `Bearer ${await getToken()}`,
+          },
+        },
+      );
 
-    // 4. Update recent searched cities in frontend
-    setSearchedCities((prevSearchedCities) => {
-      const updatedSearchedCities = [
-        destination,
-        ...prevSearchedCities.filter(
-          city => city.toLowerCase() !== destination.toLowerCase()
-        )
-      ];
+      // 4. Update recent searched cities in frontend
+      setSearchedCities((prevSearchedCities) => {
+        const updatedSearchedCities = [
+          destination,
+          ...prevSearchedCities.filter(
+            (city) => city.toLowerCase() !== destination.toLowerCase(),
+          ),
+        ];
 
-      return updatedSearchedCities.slice(0, 3);
-    });
-
-  } catch (error) {
-    console.log("Search error:", error);
-  }
-};
-
+        return updatedSearchedCities.slice(0, 3);
+      });
+    } catch (error) {
+      console.log("Search error:", error);
+    }
+  };
 
   return (
-    <div className='flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 xl:px-32 text-white bg-[url("/src/assets/heroImage.png")] bg-no-repeat bg-cover bg-center h-screen'>
+    <div className='flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 xl:px-32 text-white bg-[url("/src/assets/heroImage.jpg")] bg-no-repeat bg-cover bg-center h-screen'>
       <p className="bg-[#49B9FF]/50 px-3.5 py-1 rounded-full mt-30">
         The Ultimate Hotel Experience
       </p>

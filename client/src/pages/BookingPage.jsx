@@ -50,7 +50,7 @@ const Booking = () => {
   // Available add-ons
   const availableAddOns = [
     { name: "Airport Pickup", price: 800 },
-    { name: "Breakfast", price: 400 },
+    { name: "Breakfast ( If Excluded )", price: 400 },
     { name: "Extra Bed", price: 600 },
     { name: "Early Check-in", price: 500 },
     { name: "Late Checkout", price: 500 },
@@ -157,23 +157,6 @@ const Booking = () => {
     }
 
     try {
-      // Save guest information
-      sessionStorage.setItem("guestDetails", JSON.stringify(guestForms));
-
-      // Save selected add-ons
-      sessionStorage.setItem("selectedAddOns", JSON.stringify(selectedAddOns));
-
-      // Save price breakdown
-      sessionStorage.setItem(
-        "bookingPrice",
-        JSON.stringify({
-          numberOfDays,
-          roomTotal,
-          addOnTotal,
-          tax,
-          total,
-        }),
-      );
 
       // Create booking in backend
       const { data } = await axios.post(
@@ -196,6 +179,8 @@ const Booking = () => {
 
       if (data.success) {
         toast.success(data.message);
+        sessionStorage.removeItem("bookingDetails");
+        sessionStorage.removeItem("bookingData");
 
         navigate("/my-bookings");
         window.scrollTo(0, 0);
@@ -423,7 +408,7 @@ const Booking = () => {
 
               <button
                 type="submit"
-                className="w-full bg-black text-white rounded-lg py-3 mt-8 hover:bg-gray-800 transition"
+                className="w-full bg-black text-white rounded-lg py-3 mt-8 hover:bg-gray-800 transition cursor-pointer"
               >
                 Continue
               </button>
