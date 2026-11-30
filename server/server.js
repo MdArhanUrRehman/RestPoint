@@ -24,6 +24,26 @@ app.use(clerkMiddleware());
 app.use("/api/clerk", clerkWebhooks);
 
 app.get("/", (req, res) => res.send("API is working"));
+app.get("/api/test-redis", async (req, res) => {
+  try {
+    let key = "restpoint:redis-test";
+    await redisDB.set(key, "Redis Connected");
+
+    const data = await redisDB.get(key);
+
+    res.status(200).json({
+      success: true,
+      data: data,
+    });
+  } catch (error) {
+    console.error("Redis Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Redis operation failed",
+    });
+  }
+});
 app.use("/api/user", userRouter);
 app.use("/api/hotels", hotelRouter);
 app.use("/api/rooms", roomRouter);
