@@ -150,6 +150,10 @@ const AllRooms = () => {
 
   useEffect(() => {
     fetchRooms();
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   }, [currentPage]);
 
   return (
@@ -226,7 +230,9 @@ const AllRooms = () => {
         <div className="flex items-center justify-center gap-3 mt-8 mb-10">
           <button
             disabled={currentPage === 1}
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            onClick={() => {
+              setCurrentPage((prev) => Math.max(prev - 1, 1));
+            }}
             className="px-4 py-2 border rounded-lg disabled:opacity-40 cursor-pointer"
           >
             &lt;
@@ -247,12 +253,11 @@ const AllRooms = () => {
               </button>
             ),
           )}
-
           <button
             disabled={currentPage === totalPages}
-            onClick={() =>
-              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-            }
+            onClick={() => {
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+            }}
             className="px-4 py-2 border rounded-lg disabled:opacity-40 cursor-pointer"
           >
             &gt;
